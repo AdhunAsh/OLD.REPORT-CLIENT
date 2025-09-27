@@ -57,7 +57,6 @@ const PlaceOrder = () => {
                     Authorization: `Bearer ${token}`,
                 },
             });
-            console.log(response);
             if (response.data) {
                 const {
                     first_name,
@@ -70,7 +69,6 @@ const PlaceOrder = () => {
                     phone_number,
                 } = response.data;
 
-                console.log(response.data);
                 setForm({
                     first_name: first_name || "",
                     Last_name: Last_name || "",

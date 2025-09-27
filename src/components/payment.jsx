@@ -17,7 +17,7 @@ const PaymentButton = ({ amount, disabled }) => {
     }
 
     const token = await getToken();
-    console.log(token);
+
 
     try {
         const { data } = await axios.post(

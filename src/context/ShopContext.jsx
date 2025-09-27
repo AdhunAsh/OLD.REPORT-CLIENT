@@ -95,11 +95,11 @@ const ShopContextProvider = (props) => {
         }
     };
 
-    useEffect(() => {
-        if (isSignedIn) {
-            fetchCartData();
-        }
-    }, [isSignedIn]);
+    // useEffect(() => {
+    //     if (isSignedIn) {
+    //         fetchCartData();
+    //     }
+    // }, [isSignedIn]);
 
     // this is used to create a formatted data , which will be easier to use for fn's like getCartCount() and updateQuantity
     const setCartFromBackend = (cartArray) => {
@@ -192,7 +192,7 @@ const ShopContextProvider = (props) => {
         try {
             const res = await axiosInstance.get("/api/products/");
             if (res.data) {
-                console.log(res.data)
+                (res.data)
                 const filteredProducts = res.data.filter(
                     (product) =>
                         Array.isArray(product.stock_details) &&
@@ -222,7 +222,7 @@ const ShopContextProvider = (props) => {
                 
             }
         } catch (error){
-            console.log(error);
+            (error);
         }
     }
 
@@ -232,7 +232,7 @@ const ShopContextProvider = (props) => {
     }, []);
 
     useEffect(() => {
-        console.log(bestSeller);
+        (bestSeller);
     },[bestSeller]);
 
     // useEffect(() => {

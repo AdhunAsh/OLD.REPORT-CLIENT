@@ -7,7 +7,7 @@ import { BrowserRouter } from "react-router-dom";
 import ShopContextProvider from "./context/ShopContext.jsx";
 import { LoadingProvider } from "./context/LoadingContext.jsx";
 
-console.log("CLERK ENV KEY:", import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 if (!clerkPubKey) {
   throw new Error("Missing Clerk publishable key");

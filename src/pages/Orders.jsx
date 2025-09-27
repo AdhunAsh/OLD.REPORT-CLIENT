@@ -21,11 +21,11 @@ const Orders = () => {
                 },
             });
             if (response.data) {
-                console.log(response.data);
+
                 setorders(response.data);
             }
         } catch (error) {
-            console.log(error);
+
             toast.error(error);
         } finally {
             setLoading(false);
@@ -33,7 +33,7 @@ const Orders = () => {
     };
 
     const getStatus = (status) => {
-        console.log(status)
+
         let color = "bg-gray-500";
         if (status === "delivered") color = "bg-green-500";
         else if (status === "pending") color = "bg-yellow-500";
