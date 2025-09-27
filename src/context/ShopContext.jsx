@@ -95,11 +95,11 @@ const ShopContextProvider = (props) => {
         }
     };
 
-    // useEffect(() => {
-    //     if (isSignedIn) {
-    //         fetchCartData();
-    //     }
-    // }, [isSignedIn]);
+    useEffect(() => {
+        if (isSignedIn) {
+            fetchCartData();
+        }
+    }, [isSignedIn]);
 
     // this is used to create a formatted data , which will be easier to use for fn's like getCartCount() and updateQuantity
     const setCartFromBackend = (cartArray) => {

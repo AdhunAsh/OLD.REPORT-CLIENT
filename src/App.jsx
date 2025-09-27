@@ -144,13 +144,18 @@ const App = () => {
                             }
                         />
 
-                        {/* Fallback: Redirect all unknown paths for signed out users */}
+                        {/* Fallback: Handle unknown paths for both signed in and signed out users */}
                         <Route
                             path="*"
                             element={
-                                <SignedOut>
-                                    <RedirectToSignIn />
-                                </SignedOut>
+                                <>
+                                    <SignedIn>
+                                        <Home />
+                                    </SignedIn>
+                                    <SignedOut>
+                                        <RedirectToSignIn />
+                                    </SignedOut>
+                                </>
                             }
                         />
                         </Routes>
