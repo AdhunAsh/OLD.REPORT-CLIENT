@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import './index.css';
 import App from './App.jsx';
 import { ClerkProvider, ClerkLoaded } from "@clerk/clerk-react";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, useNavigate } from "react-router-dom";
 import ShopContextProvider from "./context/ShopContext.jsx";
 import { LoadingProvider } from "./context/LoadingContext.jsx";
 
@@ -14,17 +14,29 @@ if (!clerkPubKey) {
 }
 
 
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(
-  <ClerkProvider publishableKey={clerkPubKey}>
-    <ClerkLoaded>
-      <BrowserRouter>
+const ClerkWithRouter = () => {
+  const navigate = useNavigate();
+  
+  return (
+    <ClerkProvider 
+      publishableKey={clerkPubKey}
+      routerPush={(to) => navigate(to)}
+      routerReplace={(to) => navigate(to, { replace: true })}
+    >
+      <ClerkLoaded>
         <ShopContextProvider>
           <LoadingProvider>
             <App />
           </LoadingProvider>
         </ShopContextProvider>
-      </BrowserRouter>
-    </ClerkLoaded>
-  </ClerkProvider>
+      </ClerkLoaded>
+    </ClerkProvider>
+  );
+};
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(
+  <BrowserRouter>
+    <ClerkWithRouter />
+  </BrowserRouter>
 );

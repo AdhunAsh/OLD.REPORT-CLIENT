@@ -22,8 +22,8 @@ const LatestCollection = () => {
                     <ProductItem
                         key={item.id}
                         id={item.id}
-                        image={`${item.images[0].image}`}
-                        hoverImage={item.images[1] ? `${item.images[1].image}` : null}
+                        image={item.images?.[0]?.image || ''}
+                        hoverImage={item.images?.[1]?.image || null}
                         name={item.name}
                         price={item.price}
                     />

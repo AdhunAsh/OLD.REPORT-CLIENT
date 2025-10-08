@@ -19,8 +19,8 @@ import {
     SignUp,
     SignedIn,
     SignedOut,
-    RedirectToSignIn,
 } from "@clerk/clerk-react";
+import { Navigate } from "react-router-dom";
 import Profile from "./pages/Profile";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
@@ -44,19 +44,29 @@ const App = () => {
         return () => clearTimeout(timer);
     }, []);
 
-    if (loading || showInitialLoading) {
+    // Don't show loading for auth routes to prevent interference with Clerk flow
+    const isAuthRoute = location.pathname.startsWith('/login') || location.pathname.startsWith('/signup');
+    
+    if ((loading || showInitialLoading) && !isAuthRoute) {
         return <Loading />;
     }
+
+    // Don't trigger PageWrapper re-render for login/signup sub-routes
+    const getPageKey = () => {
+        if (location.pathname.startsWith('/login')) return '/login';
+        if (location.pathname.startsWith('/signup')) return '/signup';
+        return location.pathname;
+    };
 
     return (
         <ErrorBoundary>
             <div className="px-4 sm:px-[5vw] md:px-[7vw] lg:px-[9vw]">
                 <ToastContainer {...TOAST_CONFIG} />
-                <NavBar />
-                <SearchBar />
+                {!isAuthRoute && <NavBar />}
+                {!isAuthRoute && <SearchBar />}
 
                 <main>
-                    <PageWrapper key={location.pathname}>
+                    <PageWrapper key={getPageKey()}>
                         <Routes>
                             {/* Public Routes */}
                             <Route path="/" element={<Home />} />
@@ -73,27 +83,43 @@ const App = () => {
                             <Route path="/profile" element={<Profile />} />
                         {/* Clerk Auth Routes */}
                         <Route
-                            path="/login"
+                            path="/login/*"
                             element={
+                                <>
                                 <SignedOut>
-                                    <div className="bg-white flex items-center justify-center">
+                                    <div className="min-h-screen bg-white flex items-center justify-center">
                                         <SignIn
                                             routing="path"
                                             path="/login"
-                                            afterSignInUrl="/"
+                                            signUpUrl="/signup"
+                                            fallbackRedirectUrl="/"
                                         />
                                     </div>
                                 </SignedOut>
+                                <SignedIn>
+                                    <Navigate to="/" replace />
+                                </SignedIn>
+                                </>
                             }
                         />
                         <Route
-                            path="/signup"
+                            path="/signup/*"
                             element={
+                                <>
                                 <SignedOut>
                                     <div className="min-h-screen bg-white flex items-center justify-center">
-                                        <SignUp routing="path" path="/signup" />
+                                        <SignUp 
+                                            routing="path" 
+                                            path="/signup"
+                                            signInUrl="/login"
+                                            fallbackRedirectUrl="/"
+                                        />
                                     </div>
                                 </SignedOut>
+                                <SignedIn>
+                                    <Navigate to="/" replace />
+                                </SignedIn>
+                                </>
                             }
                         />
 
@@ -106,9 +132,7 @@ const App = () => {
                                         <Cart />
                                     </SignedIn>
                                     <SignedOut>
-                                        <div className="bg-white flex items-center justify-center">
-                                            <SignIn routing="path" path="/cart" afterSignInUrl="/cart" />
-                                        </div>
+                                        <Navigate to="/login" replace />
                                     </SignedOut>
                                 </>
                             }
@@ -121,9 +145,7 @@ const App = () => {
                                         <PlaceOrder />
                                     </SignedIn>
                                     <SignedOut>
-                                        <div className="bg-white flex items-center justify-center">
-                                            <SignIn routing="path" path="/placeorder" afterSignInUrl="/placeorder" />
-                                        </div>
+                                        <Navigate to="/login" replace />
                                     </SignedOut>
                                 </>
                             }
@@ -136,9 +158,7 @@ const App = () => {
                                         <Orders />
                                     </SignedIn>
                                     <SignedOut>
-                                        <div className="bg-white flex items-center justify-center">
-                                            <SignIn routing="path" path="/orders" afterSignInUrl="/orders" />
-                                        </div>
+                                        <Navigate to="/login" replace />
                                     </SignedOut>
                                 </>
                             }
@@ -150,10 +170,10 @@ const App = () => {
                             element={
                                 <>
                                     <SignedIn>
-                                        <Home />
+                                        <Navigate to="/" replace />
                                     </SignedIn>
                                     <SignedOut>
-                                        <RedirectToSignIn />
+                                        <Navigate to="/login" replace />
                                     </SignedOut>
                                 </>
                             }

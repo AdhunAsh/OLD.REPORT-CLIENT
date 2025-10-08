@@ -192,7 +192,6 @@ const ShopContextProvider = (props) => {
         try {
             const res = await axiosInstance.get("/api/products/");
             if (res.data) {
-                (res.data)
                 const filteredProducts = res.data.filter(
                     (product) =>
                         Array.isArray(product.stock_details) &&
@@ -201,6 +200,10 @@ const ShopContextProvider = (props) => {
                         )
                 );
                 setProducts(filteredProducts);
+                
+                // Set bestsellers from the same data
+                const filteredBestSellers = res.data.filter(product => product.bestseller);
+                setBestSeller(filteredBestSellers);
             } else {
                 toast.error(res.data);
             }
@@ -213,22 +216,8 @@ const ShopContextProvider = (props) => {
         }
     };
 
-    const getBestSeller = async () => {
-        try {
-            const res = await axiosInstance.get("/api/products/");
-            if (res.data) {
-                const filteredData = res.data.filter(product => product.bestseller);
-                setBestSeller(filteredData);
-                
-            }
-        } catch (error){
-            (error);
-        }
-    }
-
     useEffect(() => {
         getProductsData();
-        getBestSeller();
     }, []);
 
     useEffect(() => {
