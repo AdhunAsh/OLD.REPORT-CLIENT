@@ -8,6 +8,7 @@ import { useAuth } from "@clerk/clerk-react";
 import ShippingAddress from "../components/ShippingAddress";
 import razorpay_logo from '../assets/Razorpay_logo.svg';
 import { ArrowLeft } from "lucide-react";
+import CouponSection from "../components/CouponSection";
 
 const PlaceOrder = () => {
     const { getCartAmount, fetchCartData } = useContext(ShopContext);
@@ -20,6 +21,9 @@ const PlaceOrder = () => {
         privacy: false,
         shipping: false
     });
+
+    // { code, couponId, discountAmount, finalTotal } | null
+    const [appliedCoupon, setAppliedCoupon] = useState(null);
 
     const allPoliciesAgreed = Object.values(policyAgreements).every(agreed => agreed);
 
@@ -38,6 +42,7 @@ const PlaceOrder = () => {
             shipping: newValue
         });
     };
+
     const [form, setForm] = useState({
         first_name: "",
         Last_name: "",
@@ -53,22 +58,10 @@ const PlaceOrder = () => {
         try {
             const token = await getToken();
             const response = await axiosInstance.get("/address/", {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: { Authorization: `Bearer ${token}` },
             });
             if (response.data) {
-                const {
-                    first_name,
-                    Last_name,
-                    address_line1,
-                    street,
-                    postal_code,
-                    city,
-                    state,
-                    phone_number,
-                } = response.data;
-
+                const { first_name, Last_name, address_line1, street, postal_code, city, state, phone_number } = response.data;
                 setForm({
                     first_name: first_name || "",
                     Last_name: Last_name || "",
@@ -85,25 +78,20 @@ const PlaceOrder = () => {
         }
     };
 
-    useEffect(() => {
-        checkProfile();
-    }, []);
-
-    useEffect(() => {
-        fetchCartData();
-    }, []);
+    useEffect(() => { checkProfile(); }, []);
+    useEffect(() => { fetchCartData(); }, []);
 
     const handleAddressConfirm = () => {
         setAddressConfirmed(true);
         setCurrentStep(2);
     };
 
-    const handleBackToAddress = () => {
-        setCurrentStep(1);
-    };
+    const handleBackToAddress = () => setCurrentStep(1);
+
+    // Use server-provided finalTotal when a coupon is applied
+    const effectiveAmount = appliedCoupon ? appliedCoupon.finalTotal : getCartAmount();
 
     if (currentStep === 1) {
-        // Step 1: Address Page
         return (
             <div className="pt-14 min-h-[80vh] border-t">
                 <div className="text-center mb-8">
@@ -115,11 +103,10 @@ const PlaceOrder = () => {
         );
     }
 
-    // Step 2: Payment Page
     return (
         <div className="pt-14 min-h-[80vh] border-t">
             <div className="flex items-center mb-8">
-                <button 
+                <button
                     onClick={handleBackToAddress}
                     className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
                 >
@@ -135,20 +122,26 @@ const PlaceOrder = () => {
             <div className="flex flex-col lg:flex-row justify-between gap-8">
                 {/* Order Summary */}
                 <div className="lg:w-1/2">
-                    <CartTotal total={getCartAmount()} />
+                    <CartTotal
+                        discountCode={appliedCoupon?.code}
+                        discountAmount={appliedCoupon?.discountAmount}
+                        finalTotal={appliedCoupon?.finalTotal}
+                    />
+                    <CouponSection
+                        cartTotal={getCartAmount()}
+                        appliedCoupon={appliedCoupon}
+                        onCouponApplied={(couponData) => setAppliedCoupon(couponData)}
+                        onRemove={() => setAppliedCoupon(null)}
+                    />
                 </div>
 
                 {/* Payment Section */}
                 <div className="lg:w-1/2">
-                   
-
                     {/* Policy Agreement */}
                     <div className="p-6 bg-gray-50 rounded-lg mb-6">
-                        {/* <h3 className="text-lg font-semibold text-gray-900 mb-4">Agreement Required</h3> */}
                         <p className="text-sm text-gray-700 mb-4">
                             Please read and agree to the following policies before proceeding:
                         </p>
-                        
                         <div className="space-y-3">
                             <label className="flex items-start gap-3 cursor-pointer border-b pb-3 mb-3">
                                 <input
@@ -157,9 +150,7 @@ const PlaceOrder = () => {
                                     onChange={handleAgreeAll}
                                     className="mt-1 w-4 h-4 text-black border-gray-300 rounded focus:ring-black"
                                 />
-                                <span className="text-sm font-medium text-gray-900">
-                                    Agree to all policies
-                                </span>
+                                <span className="text-sm font-medium text-gray-900">Agree to all policies</span>
                             </label>
                             <label className="flex items-start gap-3 cursor-pointer">
                                 <input
@@ -171,11 +162,10 @@ const PlaceOrder = () => {
                                 <span className="text-sm text-gray-900">
                                     I have read and agree to the{' '}
                                     <a href="/terms-conditions" target="_blank" className="text-blue-600 hover:underline font-medium">
-                                        Terms & Conditions
+                                        Terms &amp; Conditions
                                     </a>
                                 </span>
                             </label>
-                            
                             <label className="flex items-start gap-3 cursor-pointer">
                                 <input
                                     type="checkbox"
@@ -190,7 +180,6 @@ const PlaceOrder = () => {
                                     </a>
                                 </span>
                             </label>
-                            
                             <label className="flex items-start gap-3 cursor-pointer">
                                 <input
                                     type="checkbox"
@@ -206,26 +195,27 @@ const PlaceOrder = () => {
                                 </span>
                             </label>
                         </div>
-                        
                         {!allPoliciesAgreed && (
                             <p className="text-xs text-red-600 mt-3">
                                 Please agree to all policies to proceed with payment.
                             </p>
                         )}
-                        
                     </div>
- {/* Payment method selection */}
+
+                    {/* Payment method display */}
                     <div className="flex gap-3 flex-col lg:flex-row mb-6">
                         <div className="flex items-center gap-3 border p-4 px-6 cursor-pointer rounded-lg">
                             <img className="h-6" src={razorpay_logo} alt="Razorpay" />
                             <span className="text-gray-700">Secure Payment</span>
                         </div>
                     </div>
+
                     {/* Payment Button */}
                     <div className="w-full">
-                        <PaymentButton 
-                            amount={getCartAmount()} 
-                            disabled={!addressConfirmed || !allPoliciesAgreed} 
+                        <PaymentButton
+                            amount={effectiveAmount}
+                            couponCode={appliedCoupon?.code}
+                            disabled={!addressConfirmed || !allPoliciesAgreed}
                         />
                     </div>
                 </div>

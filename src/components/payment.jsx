@@ -5,82 +5,89 @@ import { useContext } from "react";
 import { ShopContext } from "../context/ShopContext";
 import { toast } from "react-toastify";
 
-const PaymentButton = ({ amount, disabled }) => {
+/**
+ * PaymentButton
+ * Props:
+ *   amount      – final payable amount in INR (post-coupon if applicable)
+ *   disabled    – boolean
+ *   couponCode  – optional string, forwarded to create-order & verify-payment
+ */
+const PaymentButton = ({ amount, disabled, couponCode }) => {
     const { getToken } = useAuth();
     const { loadRazorpay, navigate } = useContext(ShopContext);
 
     const handlePayment = async () => {
-    const res = await loadRazorpay();
-    if (!res) {
-        alert("Razorpay SDK failed to load.");
-        return;
-    }
+        const res = await loadRazorpay();
+        if (!res) {
+            alert("Razorpay SDK failed to load.");
+            return;
+        }
 
-    const token = await getToken();
+        const token = await getToken();
 
+        try {
+            const orderPayload = { amount };
+            if (couponCode) orderPayload.coupon_code = couponCode;
 
-    try {
-        const { data } = await axios.post(
-            `${backendUrl}create-order/`,
-            { amount },
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            }
-        );
-
-        const options = {
-            key: data.razorpay_key,
-            amount: data.amount,
-            currency: "INR",
-            name: "Your Store",
-            description: "Payment for order",
-            order_id: data.order_id,
-            handler: async function (response) {
-                try {
-                    const freshToken = await getToken();
-                    const verifyRes = await axios.post(
-                        `${backendUrl}verify-payment/`,
-                        response,
-                        {
-                            headers: {
-                                Authorization: `Bearer ${freshToken}`,
-                            },
-                        }
-                    );
-                    toast.success("Payment Verified");
-                    navigate("/orders");
-                } catch (err) {
-                    toast.error("Payment Verification Failed");
+            const { data } = await axios.post(
+                `${backendUrl}create-order/`,
+                orderPayload,
+                {
+                    headers: { Authorization: `Bearer ${token}` },
                 }
-            },
-            prefill: {
-                name: data.name || "John Doe",
-                email: data.email || "john@example.com",
-                contact: data.phone || "9999999999",
-            },
-            theme: {
-                color: "#3399cc",
-            },
-        };
+            );
 
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-    } catch (err) {
-        // Show error from backend in toast
-        const errorMsg =
-            err.response?.data?.error ||
-            err.response?.data?.detail ||
-            "Failed to create order";
-        toast.error(errorMsg);
-    }
-};
+            const options = {
+                key: data.razorpay_key,
+                amount: data.amount,
+                currency: "INR",
+                name: "Your Store",
+                description: "Payment for order",
+                order_id: data.order_id,
+                handler: async function (response) {
+                    try {
+                        const freshToken = await getToken();
+                        const verifyPayload = { ...response };
+                        if (couponCode) verifyPayload.coupon_code = couponCode;
+
+                        await axios.post(
+                            `${backendUrl}verify-payment/`,
+                            verifyPayload,
+                            {
+                                headers: { Authorization: `Bearer ${freshToken}` },
+                            }
+                        );
+                        toast.success("Payment Verified");
+                        navigate("/orders");
+                    } catch (err) {
+                        toast.error("Payment Verification Failed");
+                    }
+                },
+                prefill: {
+                    name: data.name || "John Doe",
+                    email: data.email || "john@example.com",
+                    contact: data.phone || "9999999999",
+                },
+                theme: { color: "#3399cc" },
+            };
+
+            const rzp = new window.Razorpay(options);
+            rzp.open();
+        } catch (err) {
+            const errorMsg =
+                err.response?.data?.error ||
+                err.response?.data?.detail ||
+                "Failed to create order";
+            toast.error(errorMsg);
+        }
+    };
 
     return (
         <button
             disabled={disabled}
-            className={`bg-black text-white w-full px-16 items-center py-3 text-sm ${disabled ? 'bg-gray-400 cursor-not-allowed' : 'bg-black active:bg-gray-600'}`}
+            className={`bg-black text-white w-full px-16 items-center py-3 text-sm ${
+                disabled ? "bg-gray-400 cursor-not-allowed" : "bg-black active:bg-gray-600"
+            }`}
             onClick={handlePayment}
         >
             Pay ₹{amount}

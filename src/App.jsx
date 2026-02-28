@@ -27,6 +27,7 @@ import TermsConditions from "./pages/TermsConditions";
 import ShippingPolicy from "./pages/ShippingPolicy";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { TOAST_CONFIG } from "./utils/constants";
+import AdminCoupons from "./pages/AdminCoupons";
 import { ShopContext } from "./context/ShopContext";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -156,6 +157,21 @@ const App = () => {
                                 <>
                                     <SignedIn>
                                         <Orders />
+                                    </SignedIn>
+                                    <SignedOut>
+                                        <Navigate to="/login" replace />
+                                    </SignedOut>
+                                </>
+                            }
+                        />
+
+                        {/* Admin Routes */}
+                        <Route
+                            path="/admin/coupons"
+                            element={
+                                <>
+                                    <SignedIn>
+                                        <AdminCoupons />
                                     </SignedIn>
                                     <SignedOut>
                                         <Navigate to="/login" replace />
