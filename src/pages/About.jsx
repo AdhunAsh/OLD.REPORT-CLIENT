@@ -1,6 +1,6 @@
 import React from "react";
 import Title from "../components/Title";
-import about_img from "../assets/about_img.png";
+// import about_img from "../assets/about_img.png";
 
 const About = () => {
     return (
